@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตำนานจอมยุทธ์สะท้านภพ - Wuxia Life Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@300;400;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --ink-black: #121210;
+            --ink-dark: #1c1b18;
+            --ink-panel: #25231e;
+            --gold-main: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #997a15;
+            --crimson: #a8201a;
+            --crimson-bright: #d9381e;
+            --jade: #2e8b57;
+            --paper: #f4eedd;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--ink-black);
+            color: var(--paper);
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(168, 32, 26, 0.06) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-wuxia {
+            font-family: 'Noto Serif Thai', serif;
+        }
+
+        .wuxia-panel {
+            background: rgba(28, 27, 24, 0.92);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(212, 175, 55, 0.05);
+            backdrop-filter: blur(8px);
+        }
+
+        .wuxia-card {
+            background: linear-gradient(145deg, #272520, #1a1916);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        .wuxia-card:hover {
+            border-color: var(--gold-main);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.15);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #b88a1e, #d4af37, #997a15);
+            color: #121210;
+            font-weight: 700;
+            border: 1px solid #f3e5ab;
+            transition: all 0.2s ease;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            filter: brightness(1.15);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            transform: scale(1.02);
+        }
+
+        .btn-crimson {
+            background: linear-gradient(135deg, #8c1a15, #c0392b);
+            color: #fff;
+            border: 1px solid #e74c3c;
+            transition: all 0.2s ease;
+        }
+
+        .btn-crimson:hover:not(:disabled) {
+            filter: brightness(1.15);
+            box-shadow: 0 0 15px rgba(217, 56, 30, 0.5);
+        }
+
+        .btn-jade {
+            background: linear-gradient(135deg, #1e5f3a, #2e8b57);
+            color: #fff;
+            border: 1px solid #52be80;
+            transition: all 0.2s ease;
+        }
+
+        .btn-jade:hover:not(:disabled) {
+            filter: brightness(1.15);
+            box-shadow: 0 0 12px rgba(46, 139, 87, 0.5);
+        }
+
+        .btn-ink {
+            background: #2b2924;
+            color: var(--paper);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-ink:hover:not(:disabled) {
+            background: #3a3730;
+            border-color: var(--gold-main);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .tab-active {
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.05));
+            border-bottom: 2px solid var(--gold-main);
+            color: var(--gold-light);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141311;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5c4b1a;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold-main);
+        }
+
+        /* Toast animation */
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        .toast-item {
+            animation: slideInRight 0.3s ease-out forwards;
+        }
+
+        /* Floating combat text */
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-40px) scale(1.2); opacity: 0; }
+        }
+        .float-dmg {
+            animation: floatUp 0.9s ease-out forwards;
+            pointer-events: none;
+        }
+        
+        /* Shake animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .shake {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-2 md:p-4">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- START / CHARACTER CREATION SCREEN -->
+    <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="wuxia-panel rounded-2xl max-w-2xl w-full p-6 md:p-8 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent"></div>
+            <div class="mb-2 text-xs tracking-widest text-[#d4af37] uppercase">Wuxia / Xianxia Life Simulator</div>
+            <h1 class="font-wuxia text-3xl md:text-5xl font-bold text-[#f3e5ab] mb-2 drop-shadow-lg">ตำนานจอมยุทธ์สะท้านภพ</h1>
+            <p class="text-stone-400 text-sm mb-6">เริ่มต้นชีวิตยุทธภพในวัย 18 ปี ฝึกฝนยอดวิชา ไต่เต้าเป็นเจ้าสำนัก สถาปนาฮ่องเต้ หรือเหินหาวสู่แดนเซียน</p>
+
+            <div class="text-left space-y-5 max-w-lg mx-auto">
+                <div>
+                    <label class="block text-sm text-[#d4af37] font-semibold mb-1.5"><i class="fa-solid fa-signature mr-1"></i> นามของจอมยุทธ์</label>
+                    <input type="text" id="input-name" value="หลินเฟิง" maxlength="18" class="w-full bg-[#161512] border border-[#d4af37]/40 rounded-lg px-4 py-2.5 text-[#f4eedd] focus:outline-none focus:border-[#d4af37] font-wuxia text-lg">
+                </div>
+
+                <div>
+                    <label class="block text-sm text-[#d4af37] font-semibold mb-2"><i class="fa-solid fa-star mr-1"></i> เลือกพรสวรรค์ติดตัว (1 อย่าง)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="talent-grid">
+                        <!-- Talents generated by JS -->
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                    <button onclick="startNewGame()" class="btn-gold rounded-xl py-3 px-6 flex-1 text-lg font-wuxia shadow-lg">
+                        <i class="fa-solid fa-scroll mr-2"></i> ก้าวสู่ยุทธภพ
+                    </button>
+                    <button id="btn-load-start" onclick="loadGame(true)" class="btn-ink rounded-xl py-3 px-6 hidden">
+                        <i class="fa-solid fa-clock-rotate-left mr-2"></i> เล่นต่อจากเซฟเดิม
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GAME UI -->
+    <div id="game-ui" class="max-w-7xl mx-auto hidden space-y-3">
+        <!-- Top Header Bar -->
+        <header class="wuxia-panel rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#d4af37] to-[#8c1a15] flex items-center justify-center text-[#121210] font-bold text-lg shadow-inner border border-[#f3e5ab]">
+                    <i class="fa-solid fa-dragon"></i>
+                </div>
+                <div>
+                    <h2 class="font-wuxia text-lg md:text-xl font-bold text-[#f3e5ab] leading-tight">
+                        <span id="ui-name">หลินเฟิง</span>
+                        <span id="ui-realm-badge" class="ml-2 text-xs px-2 py-0.5 rounded-full bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40 align-middle">คนธรรมดา</span>
+                    </h2>
+                    <div class="text-xs text-stone-400 flex flex-wrap gap-x-3">
+                        <span><i class="fa-solid fa-hourglass-half text-[#d4af37] mr-1"></i>อายุ: <b id="ui-age" class="text-stone-200">18</b> ปี (<span id="ui-month">เดือน 1</span>)</span>
+                        <span><i class="fa-solid fa-coins text-yellow-400 mr-1"></i>เงิน: <b id="ui-silver" class="text-yellow-300">100</b> ตำลึง</span>
+                        <span><i class="fa-solid fa-bullhorn text-amber-400 mr-1"></i>ชื่อเสียง: <b id="ui-fame" class="text-amber-300">0</b></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openAchievementsModal()" class="btn-ink text-xs px-3 py-2 rounded-lg" title="ความสำเร็จและฉากจบ">
+                    <i class="fa-solid fa-trophy text-[#d4af37] mr-1"></i> <span id="ui-ach-count">0/3</span> ฉากจบ
+                </button>
+                <button onclick="saveGame()" class="btn-jade text-xs px-3 py-2 rounded-lg">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึก
+                </button>
+                <button onclick="confirmRestart()" class="btn-ink text-xs px-3 py-2 rounded-lg text-stone-400 hover:text-red-400">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> เริ่มใหม่
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            
+            <!-- LEFT SIDEBAR: Character Stats -->
+            <aside class="lg:col-span-3 space-y-3">
+                <div class="wuxia-panel rounded-xl p-4 space-y-4">
+                    <!-- HP & MP Bars -->
+                    <div class="space-y-2.5">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-red-400 font-semibold"><i class="fa-solid fa-heart mr-1"></i>พลังชีวิต (HP)</span>
+                                <span id="ui-hp-text" class="text-stone-300">100 / 100</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-black/60 rounded-full overflow-hidden border border-red-900/50">
+                                <div id="ui-hp-bar" class="h-full bg-gradient-to-r from-[#8c1a15] to-[#e74c3c] transition-all duration-300" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-sky-400 font-semibold"><i class="fa-solid fa-wind mr-1"></i>ลมปราณ (Qi)</span>
+                                <span id="ui-mp-text" class="text-stone-300">50 / 50</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-black/60 rounded-full overflow-hidden border border-sky-900/50">
+                                <div id="ui-mp-bar" class="h-full bg-gradient-to-r from-sky-700 to-cyan-400 transition-all duration-300" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Rest Button -->
+                    <button onclick="restAndRecover()" class="w-full btn-ink rounded-lg py-2 text-xs flex items-center justify-center gap-2 border-emerald-700/40 hover:border-emerald-500">
+                        <i class="fa-solid fa-bed text-emerald-400"></i> พักผ่อนฟื้นพลัง (ใช้ 10 ตำลึง, +1 เดือน)
+                    </button>
+
+                    <hr class="border-[#d4af37]/20">
+
+                    <!-- Core Attributes -->
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-black/30 p-2 rounded-lg border border-white/5">
+                            <div class="text-stone-400">พลังโจมตี (ATK)</div>
+                            <div id="ui-atk" class="text-base font-bold text-orange-300">15</div>
+                        </div>
+                        <div class="bg-black/30 p-2 rounded-lg border border-white/5">
+                            <div class="text-stone-400">พลังป้องกัน (DEF)</div>
+                            <div id="ui-def" class="text-base font-bold text-slate-300">8</div>
+                        </div>
+                        <div class="bg-black/30 p-2 rounded-lg border border-white/5">
+                            <div class="text-stone-400">วิทยายุทธ์</div>
+                            <div id="ui-martial" class="text-base font-bold text-[#d4af37]">10</div>
+                        </div>
+                        <div class="bg-black/30 p-2 rounded-lg border border-white/5">
+                            <div class="text-stone-400">ปัญญา (INT)</div>
+                            <div id="ui-int" class="text-base font-bold text-sky-300">10</div>
+                        </div>
+                        <div class="bg-black/30 p-2 rounded-lg border border-white/5">
+                            <div class="text-stone-400">เสน่ห์ (CHA)</div>
+                            <div id="ui-cha" class="text-base font-bold text-pink-300">10</div>
+                        </div>
+                        <div class="bg-black/30 p-2 rounded-lg border border-white/5">
+                            <div class="text-stone-400">คุณธรรม/มาร</div>
+                            <div id="ui-karma" class="text-base font-bold text-emerald-300">0</div>
+                        </div>
+                    </div>
+
+                    <hr class="border-[#d4af37]/20">
+
+                    <!-- Titles & Status -->
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-stone-400">พรสวรรค์:</span>
+                            <span id="ui-talent" class="text-[#f3e5ab] font-medium">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-stone-400">สำนัก:</span>
+                            <span id="ui-sect" class="text-[#d4af37] font-medium">พเนจร</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-stone-400">ตำแหน่งสำนัก:</span>
+                            <span id="ui-sect-rank" class="text-stone-200">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-stone-400">ยศราชสำนัก:</span>
+                            <span id="ui-imperial-rank" class="text-amber-300">สามัญชน</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-stone-400">คู่บำเพ็ญเพียร:</span>
+                            <span id="ui-spouse" class="text-pink-300">ยังโสด</span>
+                        </div>
+                    </div>
+
+                    <!-- Ultimate Ascension Progress -->
+                    <div id="ascension-panel" class="pt-2 border-t border-[#d4af37]/20 space-y-2">
+                        <div class="text-xs font-wuxia text-[#d4af37] font-bold"><i class="fa-solid fa-crown mr-1"></i> เป้าหมายสูงสุดแห่งยุทธภพ</div>
+                        <button id="btn-end-sect" onclick="triggerEnding('sect')" disabled class="w-full text-left text-xs p-2 rounded-lg border border-white/10 bg-black/40 flex justify-between items-center">
+                            <span><i class="fa-solid fa-khanda text-amber-400 mr-1"></i> เจ้าสำนัก</span>
+                            <span id="status-end-sect" class="text-[10px] text-stone-400">ยังไม่บรรลุ</span>
+                        </button>
+                        <button id="btn-end-emperor" onclick="triggerEnding('emperor')" disabled class="w-full text-left text-xs p-2 rounded-lg border border-white/10 bg-black/40 flex justify-between items-center">
+                            <span><i class="fa-solid fa-dragon text-red-400 mr-1"></i> ฮ่องเต้</span>
+                            <span id="status-end-emperor" class="text-[10px] text-stone-400">ยังไม่บรรลุ</span>
+                        </button>
+                        <button id="btn-end-immortal" onclick="triggerEnding('immortal')" disabled class="w-full text-left text-xs p-2 rounded-lg border border-white/10 bg-black/40 flex justify-between items-center">
+                            <span><i class="fa-solid fa-cloud-sun text-cyan-300 mr-1"></i> เซียนสูงสุด</span>
+                            <span id="status-end-immortal" class="text-[10px] text-stone-400">ยังไม่บรรลุ</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CENTER MAIN CONTENT AREA -->
+            <main class="lg:col-span-6 space-y-3">
+                <div class="wuxia-panel rounded-xl overflow-hidden flex flex-col min-h-[540px]">
+                    <!-- Navigation Tabs -->
+                    <nav class="flex border-b border-[#d4af37]/30 bg-black/40 overflow-x-auto">
+                        <button onclick="switchTab('adventure')" id="tab-adventure" class="tab-active flex-1 py-3 px-3 text-xs md:text-sm font-wuxia font-semibold whitespace-nowrap transition-colors">
+                            <i class="fa-solid fa-compass mr-1"></i> ผจญภัย
+                        </button>
+                        <button onclick="switchTab('martial')" id="tab-martial" class="flex-1 py-3 px-3 text-xs md:text-sm font-wuxia font-semibold text-stone-400 hover:text-stone-200 whitespace-nowrap transition-colors">
+                            <i class="fa-solid fa-book-journal-whills mr-1"></i> ฝึกวิชา
+                        </button>
+                        <button onclick="switchTab('sect')" id="tab-sect" class="flex-1 py-3 px-3 text-xs md:text-sm font-wuxia font-semibold text-stone-400 hover:text-stone-200 whitespace-nowrap transition-colors">
+                            <i class="fa-solid fa-landmark mr-1"></i> สำนัก/ราชสำนัก
+                        </button>
+                        <button onclick="switchTab('romance')" id="tab-romance" class="flex-1 py-3 px-3 text-xs md:text-sm font-wuxia font-semibold text-stone-400 hover:text-stone-200 whitespace-nowrap transition-colors">
+                            <i class="fa-solid fa-heart mr-1"></i> สาวงาม
+                        </button>
+                    </nav>
+
+                    <!-- Tab Content Container -->
+                    <div id="tab-content" class="p-4 flex-1 overflow-y-auto">
+                        <!-- Dynamic Content Rendered Here -->
+                    </div>
+                </div>
+            </main>
+
+            <!-- RIGHT SIDEBAR: Event Log -->
+            <aside class="lg:col-span-3">
+                <div class="wuxia-panel rounded-xl p-4 flex flex-col h-[320px] lg:h-[540px]">
+                    <div class="flex items-center justify-between border-b border-[#d4af37]/20 pb-2 mb-3">
+                        <h3 class="font-wuxia text-sm font-bold text-[#d4af37]"><i class="fa-solid fa-scroll mr-1"></i> บันทึกยุทธภพ</h3>
+                        <button onclick="clearLog()" class="text-[10px] text-stone-500 hover:text-stone-300">ล้างบันทึก</button>
+                    </div>
+                    <div id="event-log" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs leading-relaxed">
+                        <!-- Logs appended here -->
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- COMBAT MODAL -->
+    <div id="combat-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="wuxia-panel rounded-2xl max-w-lg w-full p-5 md:p-6 relative border-2 border-[#a8201a]">
+            <div class="text-center mb-4">
+                <div class="text-xs text-red-400 tracking-widest uppercase">การประลองเป็นตาย</div>
+                <h3 class="font-wuxia text-2xl font-bold text-[#f3e5ab]" id="combat-enemy-name">โจรภูเขา</h3>
+                <div class="text-xs text-stone-400" id="combat-enemy-desc">ศัตรูผู้ดุร้าย</div>
+            </div>
+
+            <!-- Combatants Status -->
+            <div class="grid grid-cols-2 gap-4 mb-5 relative">
+                <!-- Floating damage container -->
+                <div id="combat-fx" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+
+                <div class="bg-black/50 p-3 rounded-xl border border-[#d4af37]/30">
+                    <div class="text-xs font-bold text-[#f3e5ab] mb-1 truncate" id="combat-player-name">ผู้เล่น</div>
+                    <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden mb-1">
+                        <div id="combat-player-hp-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width:100%"></div>
+                    </div>
+                    <div class="text-[11px] text-stone-300 flex justify-between">
+                        <span>HP</span><span id="combat-player-hp">100/100</span>
+                    </div>
+                    <div class="text-[11px] text-sky-300 flex justify-between mt-1">
+                        <span>Qi</span><span id="combat-player-mp">50/50</span>
+                    </div>
+                </div>
+
+                <div id="combat-enemy-box" class="bg-black/50 p-3 rounded-xl border border-red-800/50">
+                    <div class="text-xs font-bold text-red-400 mb-1 truncate" id="combat-enemy-title">ศัตรู</div>
+                    <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden mb-1">
+                        <div id="combat-enemy-hp-bar" class="h-full bg-red-600 transition-all duration-200" style="width:100%"></div>
+                    </div>
+                    <div class="text-[11px] text-stone-300 flex justify-between">
+                        <span>HP</span><span id="combat-enemy-hp">80/80</span>
+                    </div>
+                    <div class="text-[11px] text-stone-400 flex justify-between mt-1">
+                        <span>ATK</span><span id="combat-enemy-atk">12</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Combat Log -->
+            <div id="combat-log" class="bg-black/60 rounded-lg p-3 h-28 overflow-y-auto text-xs text-stone-300 space-y-1 mb-4 border border-white/10">
+                <div>การประลองเริ่มต้นขึ้น!</div>
+            </div>
+
+            <!-- Combat Actions -->
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="combatAction('attack')" class="btn-crimson rounded-lg py-2.5 text-sm font-semibold">
+                    <i class="fa-solid fa-sword mr-1"></i> โจมตีปกติ
+                </button>
+                <button onclick="combatAction('skill')" id="btn-combat-skill" class="btn-gold rounded-lg py-2.5 text-sm font-semibold">
+                    <i class="fa-solid fa-burst mr-1"></i> ใช้วิชา (15 Qi)
+                </button>
+                <button onclick="combatAction('heal')" class="btn-jade rounded-lg py-2.5 text-sm font-semibold">
+                    <i class="fa-solid fa-hand-holding-medical mr-1"></i> เดินลมปราณ (20 Qi)
+                </button>
+                <button onclick="combatAction('flee')" class="btn-ink rounded-lg py-2.5 text-sm font-semibold">
+                    <i class="fa-solid fa-person-running mr-1"></i> หลบหนี
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ENDING / MESSAGE MODAL -->
+    <div id="ending-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="wuxia-panel rounded-2xl max-w-xl w-full p-6 md:p-8 text-center border-2 border-[#d4af37]">
+            <div id="ending-icon" class="text-5xl text-[#d4af37] mb-3"><i class="fa-solid fa-crown"></i></div>
+            <div class="text-xs tracking-widest text-[#d4af37] uppercase mb-1">บรรลุจุดสูงสุด</div>
+            <h2 id="ending-title" class="font-wuxia text-3xl font-bold text-[#f3e5ab] mb-3">เจ้าสำนักผู้ยิ่งใหญ่</h2>
+            <p id="ending-desc" class="text-stone-300 text-sm leading-relaxed mb-6">...</p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="closeModal('ending-modal')" class="btn-gold rounded-xl py-2.5 px-6">
+                    เล่นต่อในยุทธภพ
+                </button>
+                <button onclick="confirmRestart()" class="btn-ink rounded-xl py-2.5 px-6">
+                    เริ่มต้นชีวิตใหม่
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRM / ACHIEVEMENTS MODAL -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="wuxia-panel rounded-2xl max-w-md w-full p-6 text-center">
+            <h3 id="info-modal-title" class="font-wuxia text-xl font-bold text-[#f3e5ab] mb-3">หัวข้อ</h3>
+            <div id="info-modal-body" class="text-sm text-stone-300 mb-5 space-y-2 text-left"></div>
+            <div class="flex justify-center gap-3" id="info-modal-actions">
+                <button onclick="closeModal('info-modal')" class="btn-gold rounded-lg px-5 py-2 text-sm">ปิด</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// ================= DATA DEFINITIONS =================
+
+const TALENTS = [
+    { id: 'immortal_body', name: 'กายาเซียน', desc: 'HP+40, Qi+30, ฝึกวิชาได้ผลดีขึ้น 30%', bonus: { maxHp: 40, maxMp: 30, martial: 5 } },
+    { id: 'genius', name: 'ปัญญาล้ำเลิศ', desc: 'INT+12, สอบราชการและเรียนรู้วิชาไว', bonus: { int: 12, martial: 3 } },
+    { id: 'charming', name: 'เสน่ห์ล้นเหลือ', desc: 'CHA+12, จีบสาวงามง่ายขึ้นและได้ชื่อเสียงไว', bonus: { cha: 12, silver: 50 } },
+    { id: 'emperor_fate', name: 'โชคชะตาจักรพรรดิ', desc: 'ATK+5, DEF+5, Silver+150, Fame+20', bonus: { atk: 5, def: 5, silver: 150, fame: 20 } }
+];
+
+const REALMS = [
+    { name: 'คนธรรมดา', reqMartial: 0 },
+    { name: 'จอมยุทธ์ฝึกหัด', reqMartial: 30 },
+    { name: 'ยอดฝีมือ', reqMartial: 70 },
+    { name: 'ปรมาจารย์', reqMartial: 130 },
+    { name: 'ขอบเขตเซียน', reqMartial: 220 },
+    { name: 'เซียนสูงสุด', reqMartial: 350 }
+];
+
+const MARTIAL_ARTS = [
+    { id: 'sword', name: 'เพลงกระบี่เมฆาคล้อย', category: 'วิชากระบี่', desc: 'เพิ่มพลังโจมตี (ATK) และวิทยายุทธ์', icon: 'fa-khanda', color: 'text-sky-300', stat: 'atk', costMp: 0, gainAtk: 4, gainMartial: 5, reqInt: 0 },
+    { id: 'palm', name: 'ฝ่ามือพิชิตมังกร', category: 'เพลงหมัด/ฝ่ามือ', desc: 'เพิ่ม HP สูงสุด และพลังโจมตีอย่างรุนแรง', icon: 'fa-hand-fist', color: 'text-orange-400', stat: 'hp', costMp: 0, gainHp: 18, gainAtk: 2, gainMartial: 5, reqInt: 0 },
+    { id: 'qi', name: 'คัมภีร์ลมปราณบรรพกาล', category: 'ลมปราณ/คัมภีร์', desc: 'เพิ่ม Qi สูงสุด และพลังป้องกัน (DEF)', icon: 'fa-yin-yang', color: 'text-emerald-300', stat: 'mp', costMp: 0, gainMp: 15, gainDef: 3, gainMartial: 6, reqInt: 5 },
+    { id: 'qinggong', name: 'วิชาตัวเบาเหยียบเมฆา', category: 'วิชาตัวเบา', desc: 'เพิ่มพลังป้องกัน เสน่ห์ และโอกาสหลบหนี', icon: 'fa-feather-pointed', color: 'text-purple-300', stat: 'def', costMp: 0, gainDef: 3, gainCha: 2, gainMartial: 4, reqInt: 0 }
+];
+
+const SECTS = [
+    { id: 'cloud_sword', name: 'สำนักกระบี่เมฆา', align: 'ฝ่ายธรรมะ', karmaReq: 0, desc: 'สำนักกระบี่อันเลื่องชื่อ เน้นคุณธรรมและความเฉียบคม', bonusDesc: '+ATK และ +ชื่อเสียง เมื่อฝึกในสำนัก' },
+    { id: 'shaolin', name: 'วัดเส้าหลิน', align: 'ฝ่ายธรรมะ', karmaReq: 10, desc: 'ต้นกำเนิดวิทยายุทธ์ใต้หล้า เน้นพลังกายและจิตใจสงบ', bonusDesc: '+HP และ +DEF สูงกว่าสำนักอื่น' },
+    { id: 'blood_cult', name: 'พรรคมารโลหิต', align: 'ฝ่ายอธรรม', karmaReq: -10, desc: 'สำนักลึกลับผู้ไม่สนกฎเกณฑ์ พลังรุนแรงแต่แลกด้วยจิตมาร', bonusDesc: '+ATK สูงมาก แต่ลดค่าคุณธรรม' }
+];
+
+const SECT_RANKS = [
+    { name: 'ศิษย์นอก', fameReq: 0, martialReq: 0, salary: 15 },
+    { name: 'ศิษย์ใน', fameReq: 40, martialReq: 35, salary: 35 },
+    { name: 'ศิษย์สายตรง', fameReq: 100, martialReq: 80, salary: 70 },
+    { name: 'ผู้อาวุโส', fameReq: 180, martialReq: 140, salary: 120 },
+    { name: 'เจ้าสำนัก', fameReq: 300, martialReq: 220, salary: 250 }
+];
+
+const IMPERIAL_RANKS = [
+    { name: 'สามัญชน', fameReq: 0, intReq: 0, salary: 0 },
+    { name: 'บัณฑิต/ทหารเลว', fameReq: 20, intReq: 15, salary: 25 },
+    { name: 'นายอำเภอ/นายกอง', fameReq: 60, intReq: 25, salary: 60 },
+    { name: 'ขุนนางชั้นสูง/ขุนพล', fameReq: 140, intReq: 40, salary: 130 },
+    { name: 'มหาเสนาบดี', fameReq: 240, intReq: 55, salary: 220 },
+    { name: 'ฮ่องเต้', fameReq: 380, intReq: 70, salary: 500 }
+];
+
+const BEAUTIES = [
+    { id: 'xiaoyue', name: 'เสี่ยวเยว่', role: 'ศิษย์น้องสำนักกระบี่', desc: 'หญิงสาวแสนซน รอยยิ้มสดใสราวแสงตะวันยามเช้า', fav: 'ขนมบัวหิมะ', giftCost: 25, bonus: { atk: 6, martial: 10 } },
+    { id: 'princess', name: 'องค์หญิงหลี่ซือ', role: 'องค์หญิงแห่งวังหลวง', desc: 'สูงศักดิ์ สง่างาม และเฉลียวฉลาดเหนือหญิงใด', fav: 'ปิ่นหยกมังกร', giftCost: 50, bonus: { fame: 50, int: 10 } },
+    { id: 'murong', name: 'แม่นางมู่หรง', role: 'ประมุขหญิงพรรคมาร', desc: 'งดงามลึกลับดั่งดอกเหมยในราตรีอันหนาวเหน็บ', fav: 'สุราดอกท้อร้อยปี', giftCost: 45, bonus: { atk: 12, maxMp: 30 } },
+    { id: 'linshu', name: 'หลินซู', role: 'หมอเทวดาหญิง', desc: 'จิตใจเมตตา เชี่ยวชาญตำรับยาอายุวัฒนะ', fav: 'โสมคนพันปี', giftCost: 35, bonus: { maxHp: 60, def: 8 } }
+];
+
+const LOCATIONS = [
+    { id: 'capital', name: 'เมืองหลวง', icon: 'fa-city', desc: 'ค้าขาย หาเงิน และพบปะผู้คนมากมาย', action: 'หาเงิน/ข่าวสาร' },
+    { id: 'sect_ground', name: 'ลานประลองสำนัก', icon: 'fa-mountain', desc: 'ฝึกฝนจิตใจและท้าประลองจอมยุทธ์', action: 'ประลองยุทธ์' },
+    { id: 'peach_forest', name: 'ป่าท้อหมื่นลี้', icon: 'fa-tree', desc: 'ค้นหาสมุนไพรวิเศษ หรืออาจเจอโจรป่า', action: 'สำรวจป่าท้อ' },
+    { id: 'tavern', name: 'โรงเตี๊ยมเมฆา', icon: 'fa-wine-bottle', desc: 'ดื่มสุราฟังข่าวลือ เพิ่มชื่อเสียงหรือเจอเรื่องวิวาท', action: 'เข้าโรงเตี๊ยม' },
+    { id: 'immortal_peak', name: 'ภูเขาเซียน', icon: 'fa-cloud-sun', desc: 'ดินแดนศักดิ์สิทธิ์ เหมาะแก่การค้นพบวาสนาเซียน', action: 'แสวงหาวาสนา' }
+];
+
+// ================= GAME STATE =================
+let state = {};
+let activeTab = 'adventure';
+let selectedTalentId = TALENTS[0].id;
+let combatState = null;
+
+function createInitialState(name, talentId) {
+    const talent = TALENTS.find(t => t.id === talentId) || TALENTS[0];
+    const b = talent.bonus;
+    return {
+        name: name.trim() || 'หลินเฟิง',
+        talentId: talent.id,
+        age: 18,
+        month: 1,
+        hp: 100 + (b.maxHp || 0),
+        maxHp: 100 + (b.maxHp || 0),
+        mp: 50 + (b.maxMp || 0),
+        maxMp: 50 + (b.maxMp || 0),
+        atk: 15 + (b.atk || 0),
+        def: 8 + (b.def || 0),
+        martial: 10 + (b.martial || 0),
+        int: 10 + (b.int || 0),
+        cha: 10 + (b.cha || 0),
+        karma: 0,
+        silver: 100 + (b.silver || 0),
+        fame: 0 + (b.fame || 0),
+        skills: { sword: 1, palm: 1, qi: 1, qinggong: 1 },
+        sectId: null,
+        sectRankIdx: 0,
+        imperialRankIdx: 0,
+        affection: { xiaoyue: 0, princess: 0, murong: 0, linshu: 0 },
+        spouseId: null,
+        achievements: { sect: false, emperor: false, immortal: false },
+        logs: []
+    };
+}
+
+// ================= INITIALIZATION =================
+window.onload = () => {
+    renderTalentSelection();
+    if (localStorage.getItem('jianghu_save_v1')) {
+        document.getElementById('btn-load-start').classList.remove('hidden');
+    }
+};
+
+function renderTalentSelection() {
+    const grid = document.getElementById('talent-grid');
+    grid.innerHTML = TALENTS.map(t => `
+        <div onclick="selectTalent('${t.id}')" id="talent-card-${t.id}" class="cursor-pointer rounded-xl p-3 border text-left transition-all ${selectedTalentId === t.id ? 'border-[#d4af37] bg-[#d4af37]/15' : 'border-white/10 bg-black/40 hover:border-white/30'}">
+            <div class="font-wuxia font-bold text-[#f3e5ab] text-sm">${t.name}</div>
+            <div class="text-[11px] text-stone-400 mt-0.5">${t.desc}</div>
+        </div>
+    `).join('');
+}
+
+function selectTalent(id) {
+    selectedTalentId = id;
+    renderTalentSelection();
+}
+
+function startNewGame() {
+    const name = document.getElementById('input-name').value;
+    state = createInitialState(name, selectedTalentId);
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('game-ui').classList.remove('hidden');
+    addLog(`ท่าน <b>${state.name}</b> ก้าวเท้าเข้าสู่ยุทธภพในวัย 18 ปี พร้อมพรสวรรค์ "${getTalentName()}"`, 'text-[#d4af37]');
+    updateAllUI();
+    switchTab('adventure');
+}
+
+function getTalentName() {
+    return (TALENTS.find(t => t.id === state.talentId) || {}).name || '-';
+}
+
+// ================= TIME & STATS HELPERS =================
+function advanceTime(months = 1) {
+    state.month += months;
+    while (state.month > 12) {
+        state.month -= 12;
+        state.age += 1;
+        // Annual salary
+        let salary = 0;
+        if (state.sectId) salary += SECT_RANKS[state.sectRankIdx].salary;
+        if (state.imperialRankIdx > 0) salary += IMPERIAL_RANKS[state.imperialRankIdx].salary;
+        if (salary > 0) {
+            state.silver += salary;
+            addLog(`สิ้นปี! ท่านได้รับเบี้ยหวัดรวม ${salary} ตำลึง`, 'text-yellow-300');
+            showToast(`ได้รับเบี้ยหวัด +${salary} ตำลึง`, 'gold');
+        }
+        addLog(`ท่านอายุครบ ${state.age} ปีบริบูรณ์แล้ว`, 'text-stone-400');
+    }
+}
+
+function getCurrentRealm() {
+    let r = REALMS[0];
+    for (const realm of REALMS) {
+        if (state.martial >= realm.reqMartial) r = realm;
+    }
+    return r;
+}
+
+function checkRealmBreakthrough(oldMartial) {
+    const oldRealm = [...REALMS].reverse().find(r => oldMartial >= r.reqMartial);
+    const newRealm = getCurrentRealm();
+    if (newRealm.name !== oldRealm.name) {
+        state.maxHp += 30;
+        state.hp = state.maxHp;
+        state.maxMp += 20;
+        state.mp = state.maxMp;
+        state.fame += 25;
+        showToast(`ทะลวงขั้นพลังสู่ "${newRealm.name}"!`, 'gold');
+        addLog(`★ ยินดีด้วย! ท่านทะลวงคอขวดบรรลุขั้น <b>${newRealm.name}</b> (+30 Max HP, +20 Max Qi, +25 ชื่อเสียง)`, 'text-[#f3e5ab] font-bold');
+    }
+}
+
+function restAndRecover() {
+    if (state.silver < 10) {
+        showToast('เงินตำลึงไม่พอสำหรับการพักผ่อน (ต้องการ 10 ตำลึง)', 'error');
+        return;
+    }
+    state.silver -= 10;
+    state.hp = state.maxHp;
+    state.mp = state.maxMp;
+    advanceTime(1);
+    addLog('ท่านเข้าพักที่โรงเตี๊ยม ฟื้นฟูพลังชีวิตและลมปราณจนเต็มเปี่ยม', 'text-emerald-300');
+    showToast('ฟื้นฟู HP และ Qi เต็ม 100%', 'success');
+    updateAllUI();
+}
+
+// ================= UI UPDATES =================
+function updateAllUI() {
+    document.getElementById('ui-name').textContent = state.name;
+    document.getElementById('ui-realm-badge').textContent = getCurrentRealm().name;
+    document.getElementById('ui-age').textContent = state.age;
+    document.getElementById('ui-month').textContent = `เดือน ${state.month}`;
+    document.getElementById('ui-silver').textContent = state.silver;
+    document.getElementById('ui-fame').textContent = state.fame;
+
+    document.getElementById('ui-hp-text').textContent = `${state.hp} / ${state.maxHp}`;
+    document.getElementById('ui-hp-bar').style.width = `${Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100))}%`;
+    document.getElementById('ui-mp-text').textContent = `${state.mp} / ${state.maxMp}`;
+    document.getElementById('ui-mp-bar').style.width = `${Math.max(0, Math.min(100, (state.mp / state.maxMp) * 100))}%`;
+
+    document.getElementById('ui-atk').textContent = state.atk;
+    document.getElementById('ui-def').textContent = state.def;
+    document.getElementById('ui-martial').textContent = state.martial;
+    document.getElementById('ui-int').textContent = state.int;
+    document.getElementById('ui-cha').textContent = state.cha;
+
+    const kEl = document.getElementById('ui-karma');
+    kEl.textContent = (state.karma > 0 ? '+' : '') + state.karma;
+    kEl.className = 'text-base font-bold ' + (state.karma > 20 ? 'text-emerald-300' : state.karma < -20 ? 'text-red-400' : 'text-stone-300');
+
+    document.getElementById('ui-talent').textContent = getTalentName();
+    const sect = SECTS.find(s => s.id === state.sectId);
+    document.getElementById('ui-sect').textContent = sect ? sect.name : 'พเนจร';
+    document.getElementById('ui-sect-rank').textContent = sect ? SECT_RANKS[state.sectRankIdx].name : '-';
+    document.getElementById('ui-imperial-rank').textContent = IMPERIAL_RANKS[state.imperialRankIdx].name;
+
+    const spouse = BEAUTIES.find(b => b.id === state.spouseId);
+    document.getElementById('ui-spouse').textContent = spouse ? spouse.name : 'ยังโสด';
+
+    // Update Endings Availability
+    const canSect = state.sectId && state.sectRankIdx === SECT_RANKS.length - 1;
+    const canEmp = state.imperialRankIdx === IMPERIAL_RANKS.length - 1;
+    const canImm = state.martial >= 350;
+
+    updateEndBtn('sect', canSect, state.achievements.sect);
+    updateEndBtn('emperor', canEmp, state.achievements.emperor);
+    updateEndBtn('immortal', canImm, state.achievements.immortal);
+
+    const achCount = Object.values(state.achievements).filter(Boolean).length;
+    document.getElementById('ui-ach-count').textContent = `${achCount}/3`;
+
+    renderLogs();
+}
+
+function updateEndBtn(type, canUnlock, achieved) {
+    const btn = document.getElementById(`btn-end-${type}`);
+    const st = document.getElementById(`status-end-${type}`);
+    if (achieved) {
+        btn.disabled = false;
+        btn.classList.add('border-[#d4af37]', 'bg-[#d4af37]/10');
+        st.textContent = 'บรรลุแล้ว';
+        st.className = 'text-[10px] text-[#d4af37] font-bold';
+    } else if (canUnlock) {
+        btn.disabled = false;
+        btn.classList.add('border-emerald-500', 'bg-emerald-900/30', 'animate-pulse');
+        st.textContent = 'คลิกเพื่อจบ!';
+        st.className = 'text-[10px] text-emerald-300 font-bold';
+    } else {
+        btn.disabled = true;
+        btn.classList.remove('border-[#d4af37]', 'bg-[#d4af37]/10', 'border-emerald-500', 'bg-emerald-900/30', 'animate-pulse');
+        st.textContent = 'ยังไม่บรรลุ';
+        st.className = 'text-[10px] text-stone-500';
+    }
+}
+
+function switchTab(tab) {
+    activeTab = tab;
+    ['adventure', 'martial', 'sect', 'romance'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+            el.className = 'tab-active flex-1 py-3 px-3 text-xs md:text-sm font-wuxia font-semibold whitespace-nowrap transition-colors';
+        } else {
+            el.className = 'flex-1 py-3 px-3 text-xs md:text-sm font-wuxia font-semibold text-stone-400 hover:text-stone-200 whitespace-nowrap transition-colors';
+        }
+    });
+    renderTabContent();
+}
+
+function renderTabContent() {
+    const container = document.getElementById('tab-content');
+    if (activeTab === 'adventure') {
+        container.innerHTML = `
+            <div class="mb-4">
+                <h3 class="font-wuxia text-lg font-bold text-[#f3e5ab]">ท่องยุทธภพและแสวงหาโอกาส</h3>
+                <p class="text-xs text-stone-400">เลือกสถานที่ที่ต้องการเดินทางไป (ใช้เวลา 1 เดือนต่อครั้ง)</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${LOCATIONS.map(loc => `
+                    <div class="wuxia-card rounded-xl p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 text-[#d4af37] font-wuxia font-bold mb-1">
+                                <i class="fa-solid ${loc.icon}"></i> ${loc.name}
+                            </div>
+                            <p class="text-xs text-stone-300">${loc.desc}</p>
+                        </div>
+                        <button onclick="explore('${loc.id}')" class="btn-ink rounded-lg py-2 text-xs font-semibold hover:text-[#f3e5ab]">
+                            <i class="fa-solid fa-person-walking mr-1"></i> ${loc.action}
+                        </button>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    } else if (activeTab === 'martial') {
+        const nextRealm = REALMS.find(r => r.reqMartial > state.martial);
+        const progressText = nextRealm ? `ขั้นถัดไป: ${nextRealm.name} (ต้องการวิทยายุทธ์ ${nextRealm.reqMartial})` : 'ท่านได้บรรลุขั้นพลังสูงสุดแล้ว!';
+        container.innerHTML = `
+            <div class="mb-4 flex flex-wrap justify-between items-end gap-2">
+                <div>
+                    <h3 class="font-wuxia text-lg font-bold text-[#f3e5ab]">ฝึกฝนวิทยายุทธ์และลมปราณ</h3>
+                    <p class="text-xs text-stone-400">${progressText}</p>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/30">ขั้นปัจจุบัน: ${getCurrentRealm().name}</span>
+            </div>
+            <div class="space-y-3">
+                ${MARTIAL_ARTS.map(m => {
+                    const lvl = state.skills[m.id] || 1;
+                    return `
+                        <div class="wuxia-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-black/50 flex items-center justify-center border border-white/10 ${m.color} text-lg shrink-0">
+                                    <i class="fa-solid ${m.icon}"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-wuxia font-bold text-[#f3e5ab]">${m.name}</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-stone-300">Lv.${lvl}</span>
+                                    </div>
+                                    <div class="text-[11px] text-[#d4af37]">${m.category}</div>
+                                    <p class="text-xs text-stone-400 mt-0.5">${m.desc}</p>
+                                </div>
+                            </div>
+                            <button onclick="trainSkill('${m.id}')" class="btn-gold rounded-lg px-4 py-2 text-xs shrink-0">
+                                ฝึกฝน (1 เดือน)
+                            </button>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
+    } else if (activeTab === 'sect') {
+        const currentSect = SECTS.find(s => s.id === state.sectId);
+        let sectHTML = '';
+        if (!currentSect) {
+            sectHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    ${SECTS.map(s => `
+                        <div class="wuxia-card rounded-xl p-4 flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="font-wuxia font-bold text-[#f3e5ab]">${s.name}</div>
+                                <div class="text-[10px] ${s.align === 'ฝ่ายธรรมะ' ? 'text-emerald-400' : 'text-red-400'} mb-1">${s.align}</div>
+                                <p class="text-xs text-stone-400 mb-2">${s.desc}</p>
+                                <div class="text-[11px] text-[#d4af37]">${s.bonusDesc}</div>
+                            </div>
+                            <button onclick="joinSect('${s.id}')" class="btn-ink rounded-lg py-2 text-xs">เข้าร่วมสำนัก</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            const rank = SECT_RANKS[state.sectRankIdx];
+            const nextRank = SECT_RANKS[state.sectRankIdx + 1];
+            sectHTML = `
+                <div class="wuxia-card rounded-xl p-4 space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div>
+                            <div class="font-wuxia text-lg font-bold text-[#d4af37]">${currentSect.name}</div>
+                            <div class="text-xs text-stone-300">ตำแหน่งปัจจุบัน: <b class="text-[#f3e5ab]">${rank.name}</b> (เบี้ยหวัด ${rank.salary} ตำลึง/ปี)</div>
+                        </div>
+                        <button onclick="sectMission()" class="btn-gold rounded-lg px-4 py-2 text-xs">ทำภารกิจสำนัก</button>
+                    </div>
+                    ${nextRank ? `
+                        <div class="bg-black/40 p-3 rounded-lg flex flex-wrap justify-between items-center gap-2 text-xs">
+                            <div>
+                                <div>เลื่อนขั้นเป็น: <b class="text-[#f3e5ab]">${nextRank.name}</b></div>
+                                <div class="text-stone-400">ต้องการ ชื่อเสียง ${nextRank.fameReq} (มี ${state.fame}), วิทยายุทธ์ ${nextRank.martialReq} (มี ${state.martial})</div>
+                            </div>
+                            <button onclick="promoteSect()" class="btn-jade rounded-lg px-4 py-1.5 text-xs">ขอเลื่อนตำแหน่ง</button>
+                        </div>
+                    ` : `<div class="text-xs text-[#d4af37] font-bold"><i class="fa-solid fa-crown mr-1"></i> ท่านคือเจ้าสำนักสูงสุดแล้ว!</div>`}
+                </div>
+            `;
+        }
+
+        const impRank = IMPERIAL_RANKS[state.imperialRankIdx];
+        const nextImp = IMPERIAL_RANKS[state.imperialRankIdx + 1];
+        container.innerHTML = `
+            <div class="space-y-6">
+                <div>
+                    <h3 class="font-wuxia text-lg font-bold text-[#f3e5ab] mb-1">ยุทธภพและสำนัก</h3>
+                    <p class="text-xs text-stone-400 mb-3">เข้าร่วมสำนักเพื่อฝึกฝนและไต่เต้าสู่ตำแหน่งเจ้าสำนัก</p>
+                    ${sectHTML}
+                </div>
+                <hr class="border-[#d4af37]/20">
+                <div>
+                    <h3 class="font-wuxia text-lg font-bold text-[#f3e5ab] mb-1">ราชสำนักและการเมือง</h3>
+                    <p class="text-xs text-stone-400 mb-3">รับราชการเป็นขุนนาง ขุนพล หรือสะสมบารมีเพื่อก้าวสู่บัลลังก์ฮ่องเต้</p>
+                    <div class="wuxia-card rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div>
+                                <div class="font-wuxia text-base font-bold text-amber-300">ยศปัจจุบัน: ${impRank.name}</div>
+                                <div class="text-xs text-stone-400">เบี้ยหวัดราชสำนัก: ${impRank.salary} ตำลึง/ปี</div>
+                            </div>
+                            <button onclick="studyForImperial()" class="btn-ink rounded-lg px-4 py-2 text-xs">ศึกษาตำราพิชัยสงคราม (+INT, +Fame)</button>
+                        </div>
+                        ${nextImp ? `
+                            <div class="bg-black/40 p-3 rounded-lg flex flex-wrap justify-between items-center gap-2 text-xs">
+                                <div>
+                                    <div>เลื่อนยศเป็น: <b class="text-amber-300">${nextImp.name}</b></div>
+                                    <div class="text-stone-400">ต้องการ ชื่อเสียง ${nextImp.fameReq} (มี ${state.fame}), ปัญญา ${nextImp.intReq} (มี ${state.int})</div>
+                                </div>
+                                <button onclick="promoteImperial()" class="btn-gold rounded-lg px-4 py-1.5 text-xs">${nextImp.name === 'ฮ่องเต้' ? 'สถาปนาเป็นฮ่องเต้!' : 'สอบ/เลื่อนยศ'}</button>
+                            </div>
+                        ` : `<div class="text-xs text-red-400 font-bold"><i class="fa-solid fa-dragon mr-1"></i> ท่านคือองค์จักรพรรดิผู้ปกครองใต้หล้าแล้ว!</div>`}
+                    </div>
+                </div>
+            </div>
+        `;
+    } else if (activeTab === 'romance') {
+        container.innerHTML = `
+            <div class="mb-4">
+                <h3 class="font-wuxia text-lg font-bold text-[#f3e5ab]">สาวงามแห่งยุทธภพ</h3>
+                <p class="text-xs text-stone-400">พูดคุย มอบของขวัญ และสร้างความสัมพันธ์ เมื่อถึง 100 สามารถขอแต่งงานเป็นคู่บำเพ็ญเพียรได้</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${BEAUTIES.map(b => {
+                    const aff = state.affection[b.id] || 0;
+                    const isSpouse = state.spouseId === b.id;
+                    return `
+                        <div class="wuxia-card rounded-xl p-4 flex flex-col justify-between gap-3 ${isSpouse ? 'border-pink-500' : ''}">
+                            <div>
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <div class="font-wuxia font-bold text-pink-200 text-base">${b.name} ${isSpouse ? '<span class="text-[10px] bg-pink-600/40 text-pink-200 px-1.5 py-0.5 rounded ml-1">คู่ชีวิต</span>' : ''}</div>
+                                        <div class="text-[11px] text-[#d4af37]">${b.role}</div>
+                                    </div>
+                                    <div class="text-xs font-bold text-pink-300"><i class="fa-solid fa-heart mr-1"></i>${aff}/100</div>
+                                </div>
+                                <div class="w-full h-1.5 bg-black/60 rounded-full overflow-hidden my-2">
+                                    <div class="h-full bg-gradient-to-r from-pink-700 to-pink-400 transition-all" style="width: ${Math.min(100, aff)}%"></div>
+                                </div>
+                                <p class="text-xs text-stone-400">${b.desc}</p>
+                            </div>
+                            <div class="flex gap-2 flex-wrap">
+                                <button onclick="chatBeauty('${b.id}')" class="btn-ink flex-1 rounded-lg py-1.5 text-xs">พูดคุย</button>
+                                <button onclick="giftBeauty('${b.id}')" class="btn-ink flex-1 rounded-lg py-1.5 text-xs text-yellow-200">มอบของขวัญ (${b.giftCost})</button>
+                                ${!state.spouseId && aff >= 100 ? `<button onclick="marryBeauty('${b.id}')" class="btn-crimson w-full rounded-lg py-1.5 text-xs font-bold mt-1">ขอแต่งงานเป็นคู่บำเพ็ญเพียร!</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
+    }
+}
+
+// ================= CORE ACTIONS =================
+function trainSkill(skillId) {
+    const m = MARTIAL_ARTS.find(x => x.id === skillId);
+    const oldMartial = state.martial;
+    const talentMult = state.talentId === 'immortal_body' ? 1.3 : 1;
+
+    state.skills[skillId] = (state.skills[skillId] || 1) + 1;
+    const martialGain = Math.round(m.gainMartial * talentMult);
+    state.martial += martialGain;
+
+    let msg = `ฝึกฝน <b>${m.name}</b> สำเร็จ! วิทยายุทธ์ +${martialGain}`;
+    if (m.gainAtk) { state.atk += m.gainAtk; msg += `, ATK +${m.gainAtk}`; }
+    if (m.gainDef) { state.def += m.gainDef; msg += `, DEF +${m.gainDef}`; }
+    if (m.gainHp) { state.maxHp += m.gainHp; state.hp += m.gainHp; msg += `, Max HP +${m.gainHp}`; }
+    if (m.gainMp) { state.maxMp += m.gainMp; state.mp += m.gainMp; msg += `, Max Qi +${m.gainMp}`; }
+    if (m.gainCha) { state.cha += m.gainCha; msg += `, CHA +${m.gainCha}`; }
+
+    advanceTime(1);
+    addLog(msg, 'text-sky-200');
+    showToast(`ฝึก ${m.name} (Lv.${state.skills[skillId]})`, 'info');
+    checkRealmBreakthrough(oldMartial);
+    updateAllUI();
+    renderTabContent();
+}
+
+function joinSect(sectId) {
+    const s = SECTS.find(x => x.id === sectId);
+    state.sectId = sectId;
+    state.sectRankIdx = 0;
+    state.fame += 15;
+    addLog(`ท่านได้กราบอาจารย์เข้าร่วม <b>${s.name}</b> เริ่มต้นในฐานะศิษย์นอก (+15 ชื่อเสียง)`, 'text-[#d4af37]');
+    showToast(`เข้าร่วม ${s.name} แล้ว!`, 'gold');
+    updateAllUI();
+    renderTabContent();
+}
+
+function sectMission() {
+    const s = SECTS.find(x => x.id === state.sectId);
+    const oldMartial = state.martial;
+    state.fame += 20;
+    state.silver += 35;
+    state.martial += 8;
+    if (s.id === 'cloud_sword') { state.atk += 3; state.karma += 5; }
+    else if (s.id === 'shaolin') { state.maxHp += 15; state.def += 2; state.karma += 8; }
+    else if (s.id === 'blood_cult') { state.atk += 5; state.karma -= 10; }
+    advanceTime(1);
+    addLog(`ทำภารกิจของ <b>${s.name}</b> สำเร็จ! (+20 ชื่อเสียง, +35 ตำลึง, +8 วิทยายุทธ์)`, 'text-amber-200');
+    showToast('ภารกิจสำนักสำเร็จ!', 'success');
+    checkRealmBreakthrough(oldMartial);
+    updateAllUI();
+    renderTabContent();
+}
+
+function promoteSect() {
+    const nextRank = SECT_RANKS[state.sectRankIdx + 1];
+    if (!nextRank) return;
+    if (state.fame >= nextRank.fameReq && state.martial >= nextRank.martialReq) {
+        state.sectRankIdx++;
+        state.fame += 30;
+        addLog(`★ ท่านได้รับการแต่งตั้งเป็น <b>${nextRank.name}</b> ของสำนัก! (+30 ชื่อเสียง)`, 'text-[#d4af37] font-bold');
+        showToast(`เลื่อนตำแหน่งเป็น ${nextRank.name}!`, 'gold');
+        updateAllUI();
+        renderTabContent();
+    } else {
+        showToast(`ยังไม่ผ่านเงื่อนไข (ต้องการ ชื่อเสียง ${nextRank.fameReq}, วิทยายุทธ์ ${nextRank.martialReq})`, 'error');
+    }
+}
+
+function studyForImperial() {
+    const gain = state.talentId === 'genius' ? 6 : 4;
+    state.int += gain;
+    state.fame += 12;
+    advanceTime(1);
+    addLog(`ท่านคร่ำเคร่งอ่านตำราพิชัยสงครามและศาสตร์การปกครอง (ปัญญา +${gain}, ชื่อเสียง +12)`, 'text-sky-300');
+    showToast(`ปัญญา +${gain}, ชื่อเสียง +12`, 'info');
+    updateAllUI();
+    renderTabContent();
+}
+
+function promoteImperial() {
+    const nextImp = IMPERIAL_RANKS[state.imperialRankIdx + 1];
+    if (!nextImp) return;
+    if (state.fame >= nextImp.fameReq && state.int >= nextImp.intReq) {
+        state.imperialRankIdx++;
+        state.fame += 40;
+        state.silver += 100;
+        addLog(`★ พระราชโองการโปรดเกล้าฯ แต่งตั้งให้ท่านเป็น <b>${nextImp.name}</b>!`, 'text-amber-300 font-bold');
+        showToast(`เลื่อนยศเป็น ${nextImp.name}!`, 'gold');
+        updateAllUI();
+        renderTabContent();
+    } else {
+        showToast(`ยังไม่ผ่านเงื่อนไข (ต้องการ ชื่อเสียง ${nextImp.fameReq}, ปัญญา ${nextImp.intReq})`, 'error');
+    }
+}
+
+function chatBeauty(id) {
+    const b = BEAUTIES.find(x => x.id === id);
+    const gain = Math.floor(8 + state.cha * 0.25);
+    state.affection[id] = Math.min(100, (state.affection[id] || 0) + gain);
+    advanceTime(1);
+    addLog(`ท่านได้สนทนาอย่างออกรสกับ <b>${b.name}</b> (ความสนิทสนม +${gain})`, 'text-pink-300');
+    showToast(`ความสนิทสนมกับ ${b.name} +${gain}`, 'info');
+    updateAllUI();
+    renderTabContent();
+}
+
+function giftBeauty(id) {
+    const b = BEAUTIES.find(x => x.id === id);
+    if (state.silver < b.giftCost) {
+        showToast(`เงินตำลึงไม่พอ (ต้องการ ${b.giftCost} ตำลึง)`, 'error');
+        return;
+    }
+    state.silver -= b.giftCost;
+    state.affection[id] = Math.min(100, (state.affection[id] || 0) + 22);
+    addLog(`ท่านมอบ "${b.fav}" ให้แก่ <b>${b.name}</b> นางยิ้มด้วยความยินดี (ความสนิทสนม +22)`, 'text-pink-300');
+    showToast(`มอบของขวัญให้ ${b.name} สำเร็จ (+22)`, 'success');
+    updateAllUI();
+    renderTabContent();
+}
+
+function marryBeauty(id) {
+    const b = BEAUTIES.find(x => x.id === id);
+    state.spouseId = id;
+    if (b.bonus.atk) state.atk += b.bonus.atk;
+    if (b.bonus.def) state.def += b.bonus.def;
+    if (b.bonus.maxHp) { state.maxHp += b.bonus.maxHp; state.hp = state.maxHp; }
+    if (b.bonus.maxMp) { state.maxMp += b.bonus.maxMp; state.mp = state.maxMp; }
+    if (b.bonus.int) state.int += b.bonus.int;
+    if (b.bonus.martial) state.martial += b.bonus.martial;
+    if (b.bonus.fame) state.fame += b.bonus.fame;
+    addLog(`♥ งานมงคลสะท้านยุทธภพ! ท่านและ <b>${b.name}</b> แต่งงานเป็นคู่บำเพ็ญเพียรแล้ว ได้รับโบนัสค่าสถานะถาวร!`, 'text-pink-400 font-bold');
+    showToast(`แต่งงานกับ ${b.name} สำเร็จ!`, 'gold');
+    updateAllUI();
+    renderTabContent();
+}
+
+// ================= EXPLORE & COMBAT =================
+function explore(locId) {
+    advanceTime(1);
+    const roll = Math.random();
+    if (locId === 'capital') {
+        const silver = 25 + Math.floor(state.int * 0.8 + Math.random() * 30);
+        state.silver += silver;
+        state.fame += 8;
+        addLog(`ท่านเดินทางไปค้าขายและพบปะผู้คนในเมืองหลวง ได้เงิน +${silver} ตำลึง, ชื่อเสียง +8`, 'text-yellow-200');
+        showToast(`+${silver} ตำลึง, +8 ชื่อเสียง`, 'success');
+    } else if (locId === 'sect_ground') {
+        startCombat('ศิษย์ยอดฝีมือ', 'คู่ประลองผู้เชี่ยวชาญกระบวนท่า', 50 + state.martial, 10 + Math.floor(state.atk * 0.7), 30, 25);
+        return;
+    } else if (locId === 'peach_forest') {
+        if (roll < 0.45) {
+            state.maxHp += 15; state.hp = state.maxHp;
+            addLog('ท่านพบ "โสมร้อยปี" ในป่าท้อ กินเข้าไปแล้วพลังชีวิตสูงสุด +15!', 'text-emerald-300');
+            showToast('พบโสมร้อยปี! Max HP +15', 'success');
+        } else {
+            startCombat('โจรป่าเขาเหลียงซาน', 'โจรภูเขาผู้ดุร้าย', 45 + state.age * 2, 12 + Math.floor(state.martial * 0.2), 45, 18);
+            return;
+        }
+    } else if (locId === 'tavern') {
+        if (roll < 0.5) {
+            state.fame += 18; state.cha += 2;
+            addLog('ท่านเล่าเรื่องราววีรกรรมในโรงเตี๊ยม ผู้คนต่างชื่นชม (+18 ชื่อเสียง, +2 เสน่ห์)', 'text-amber-200');
+            showToast('+18 ชื่อเสียง, +2 เสน่ห์', 'info');
+        } else {
+            startCombat('อันธพาลขี้เมา', 'นักเลงโตเจ้าถิ่น', 40 + state.martial * 0.6, 10 + Math.floor(state.atk * 0.5), 25, 15);
+            return;
+        }
+    } else if (locId === 'immortal_peak') {
+        const oldM = state.martial;
+        if (roll < 0.65) {
+            state.martial += 15; state.maxMp += 15; state.mp = state.maxMp;
+            addLog('ท่านนั่งสมาธิซึมซับปราณฟ้าดินบนภูเขาเซียน (วิทยายุทธ์ +15, Max Qi +15)', 'text-cyan-300');
+            showToast('วาสนาเซียน! +15 วิทยายุทธ์', 'gold');
+            checkRealmBreakthrough(oldM);
+        } else {
+            startCombat('อสูรพิทักษ์ภูเขา', 'สัตว์อสูรโบราณผู้ทรงพลัง', 120 + state.martial * 0.8, 18 + Math.floor(state.martial * 0.35), 80, 50);
+            return;
+        }
+    }
+    updateAllUI();
+}
+
+function startCombat(name, desc, maxHp, atk, rewardSilver, rewardFame) {
+    combatState = { name, desc, hp: Math.floor(maxHp), maxHp: Math.floor(maxHp), atk: Math.floor(atk), rewardSilver, rewardFame };
+    document.getElementById('combat-enemy-name').textContent = name;
+    document.getElementById('combat-enemy-title').textContent = name;
+    document.getElementById('combat-enemy-desc').textContent = desc;
+    document.getElementById('combat-player-name').textContent = state.name;
+    document.getElementById('combat-log').innerHTML = `<div>ท่านเผชิญหน้ากับ <b class="text-red-400">${name}</b>!</div>`;
+    updateCombatUI();
+    document.getElementById('combat-modal').classList.remove('hidden');
+    document.getElementById('combat-modal').classList.add('flex');
+}
+
+function updateCombatUI() {
+    if (!combatState) return;
+    document.getElementById('combat-player-hp').textContent = `${state.hp}/${state.maxHp}`;
+    document.getElementById('combat-player-hp-bar').style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
+    document.getElementById('combat-player-mp').textContent = `${state.mp}/${state.maxMp}`;
+    document.getElementById('combat-enemy-hp').textContent = `${combatState.hp}/${combatState.maxHp}`;
+    document.getElementById('combat-enemy-hp-bar').style.width = `${Math.max(0, (combatState.hp / combatState.maxHp) * 100)}%`;
+    document.getElementById('combat-enemy-atk').textContent = combatState.atk;
+    document.getElementById('btn-combat-skill').disabled = state.mp < 15;
+}
+
+function combatAction(type) {
+    if (!combatState) return;
+    const log = document.getElementById('combat-log');
+
+    if (type === 'flee') {
+        addLog(`ท่านใช้วิชาตัวเบาถอนตัวจากการต่อสู้กับ ${combatState.name}`, 'text-stone-400');
+        closeModal('combat-modal');
+        combatState = null;
+        updateAllUI();
+        return;
+    }
+
+    let dmgToEnemy = 0;
+    if (type === 'attack') {
+        dmgToEnemy = Math.max(5, Math.floor(state.atk * (0.9 + Math.random() * 0.3)));
+        combatState.hp = Math.max(0, combatState.hp - dmgToEnemy);
+        log.innerHTML += `<div class="text-amber-200">ท่านโจมตีปกติ สร้างความเสียหาย <b>${dmgToEnemy}</b>!</div>`;
+        spawnFloatText(`-${dmgToEnemy}`, 'text-orange-400');
+    } else if (type === 'skill') {
+        if (state.mp < 15) return;
+        state.mp -= 15;
+        dmgToEnemy = Math.floor((state.atk * 1.9) + state.martial * 0.5);
+        combatState.hp = Math.max(0, combatState.hp - dmgToEnemy);
+        log.innerHTML += `<div class="text-[#d4af37] font-bold">ท่านซัดเพลงกระบี่ผสานลมปราณ! สร้างความเสียหาย <b>${dmgToEnemy}</b>!</div>`;
+        spawnFloatText(`-${dmgToEnemy}!`, 'text-[#d4af37]');
+    } else if (type === 'heal') {
+        if (state.mp < 20) {
+            log.innerHTML += `<div class="text-stone-400">ลมปราณไม่พอสำหรับรักษา!</div>`;
+            return;
+        }
+        state.mp -= 20;
+        const heal = Math.floor(state.maxHp * 0.4);
+        state.hp = Math.min(state.maxHp, state.hp + heal);
+        log.innerHTML += `<div class="text-emerald-400">ท่านเดินลมปราณฟื้นฟู HP +${heal}</div>`;
+        spawnFloatText(`+${heal}`, 'text-emerald-400');
+    }
+
+    // Check Victory
+    if (combatState.hp <= 0) {
+        const oldM = state.martial;
+        state.silver += combatState.rewardSilver;
+        state.fame += combatState.rewardFame;
+        state.martial += 8;
+        addLog(`★ ท่านเอาชนะ <b>${combatState.name}</b> ได้! (+${combatState.rewardSilver} ตำลึง, +${combatState.rewardFame} ชื่อเสียง, +8 วิทยายุทธ์)`, 'text-emerald-300 font-bold');
+        showToast(`ชัยชนะ! +${combatState.rewardSilver} ตำลึง`, 'gold');
+        closeModal('combat-modal');
+        combatState = null;
+        checkRealmBreakthrough(oldM);
+        updateAllUI();
+        return;
+    }
+
+    // Enemy Turn
+    const dmgToPlayer = Math.max(2, Math.floor(combatState.atk - state.def * 0.4 + Math.random() * 5));
+    state.hp = Math.max(0, state.hp - dmgToPlayer);
+    log.innerHTML += `<div class="text-red-400">${combatState.name} โต้กลับ! ท่านเสีย HP ${dmgToPlayer}</div>`;
+    log.scrollTop = log.scrollHeight;
+
+    if (state.hp <= 0) {
+        state.hp = Math.floor(state.maxHp * 0.3);
+        const lost = Math.min(state.silver, 20);
+        state.silver -= lost;
+        addLog(`ท่านพ่ายแพ้แก่ ${combatState.name} และบาดเจ็บสาหัส (เสียเงินค่ารักษา ${lost} ตำลึง)`, 'text-red-400');
+        showToast('พ่ายแพ้ในการประลอง!', 'error');
+        closeModal('combat-modal');
+        combatState = null;
+        updateAllUI();
+        return;
+    }
+
+    updateCombatUI();
+}
+
+function spawnFloatText(text, colorClass) {
+    const fx = document.getElementById('combat-fx');
+    const el = document.createElement('div');
+    el.className = `float-dmg font-bold text-xl ${colorClass} drop-shadow-md`;
+    el.textContent = text;
+    fx.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+}
+
+// ================= ENDINGS =================
+function triggerEnding(type) {
+    state.achievements[type] = true;
+    const modal = document.getElementById('ending-modal');
+    const icon = document.getElementById('ending-icon');
+    const title = document.getElementById('ending-title');
+    const desc = document.getElementById('ending-desc');
+
+    if (type === 'sect') {
+        icon.innerHTML = '<i class="fa-solid fa-khanda text-amber-400"></i>';
+        title.textContent = 'เจ้าสำนักผู้ยิ่งใหญ่';
+        desc.textContent = `${state.name} ก้าวขึ้นสู่ตำแหน่งสูงสุดของสำนัก ปกครองศิษย์นับพัน วิทยายุทธ์เลื่องลือไปทั่วหล้า กลายเป็นตำนานแห่งยุทธภพที่ผู้คนกล่าวขานไปตราบนานเท่านาน`;
+    } else if (type === 'emperor') {
+        icon.innerHTML = '<i class="fa-solid fa-dragon text-red-500"></i>';
+        title.textContent = 'ปฐมจักรพรรดิสะท้านแผ่นดิน';
+        desc.textContent = `ด้วยบารมี ปัญญา และกำลังทหารอันเกรียงไกร ${state.name} ได้ก้าวขึ้นสู่บัลลังก์มังกร สถาปนาตนเองเป็น "ฮ่องเต้" นำพาแผ่นดินสู่ยุคทองอันรุ่งเรือง`;
+    } else if (type === 'immortal') {
+        icon.innerHTML = '<i class="fa-solid fa-cloud-sun text-cyan-300"></i>';
+        title.textContent = 'เซียนสูงสุดเหินหาวสู่สวรรค์';
+        desc.textContent = `ท้องฟ้าเปิดออกพร้อมสายฟ้ามหัศจรรย์ ${state.name} ทะลวงขีดจำกัดมนุษย์ บรรลุเป็น "เซียนสูงสุด" ละทิ้งโลกียวิสัย เหินหาวสู่แดนสวรรค์ชั่วนิรันดร์!`;
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    updateAllUI();
+}
+
+// ================= SAVE / LOAD / LOGS =================
+function saveGame() {
+    try {
+        localStorage.setItem('jianghu_save_v1', JSON.stringify(state));
+        showToast('บันทึกความก้าวหน้าสำเร็จ!', 'success');
+    } catch (e) {
+        showToast('ไม่สามารถบันทึกเกมได้', 'error');
+    }
+}
+
+function loadGame(fromStart = false) {
+    try {
+        const raw = localStorage.getItem('jianghu_save_v1');
+        if (!raw) return;
+        state = JSON.parse(raw);
+        if (fromStart) {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-ui').classList.remove('hidden');
+        }
+        updateAllUI();
+        switchTab(activeTab);
+        showToast('โหลดข้อมูลเกมเรียบร้อย', 'info');
+    } catch (e) {
+        showToast('ข้อมูลเซฟเสียหาย', 'error');
+    }
+}
+
+function addLog(text, colorClass = 'text-stone-300') {
+    state.logs.unshift({ text: `[อายุ ${state.age}] ${text}`, color: colorClass });
+    if (state.logs.length > 60) state.logs.pop();
+}
+
+function renderLogs() {
+    const el = document.getElementById('event-log');
+    if (!el) return;
+    el.innerHTML = state.logs.map(l => `<div class="${l.color} border-b border-white/5 pb-1.5">${l.text}</div>`).join('');
+}
+
+function clearLog() {
+    state.logs = [];
+    renderLogs();
+}
+
+function showToast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const colors = {
+        gold: 'border-[#d4af37] text-[#f3e5ab]',
+        success: 'border-emerald-500 text-emerald-200',
+        error: 'border-red-500 text-red-200',
+        info: 'border-sky-400 text-sky-200'
+    };
+    const t = document.createElement('div');
+    t.className = `toast-item wuxia-panel rounded-lg px-4 py-2.5 text-xs font-medium border-l-4 ${colors[type] || colors.info} shadow-lg`;
+    t.textContent = msg;
+    container.appendChild(t);
+    setTimeout(() => {
+        t.style.animation = 'fadeOut 0.4s forwards';
+        setTimeout(() => t.remove(), 400);
+    }, 2600);
+}
+
+function openAchievementsModal() {
+    document.getElementById('info-modal-title').textContent = 'ความสำเร็จและฉากจบทั้ง 3 เส้นทาง';
+    document.getElementById('info-modal-body').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between"><span>เจ้าสำนัก</span><span class="${state.achievements.sect ? 'text-[#d4af37] font-bold' : 'text-stone-500'}">${state.achievements.sect ? 'บรรลุแล้ว' : 'ยังไม่บรรลุ'}</span></div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between"><span>ฮ่องเต้</span><span class="${state.achievements.emperor ? 'text-[#d4af37] font-bold' : 'text-stone-500'}">${state.achievements.emperor ? 'บรรลุแล้ว' : 'ยังไม่บรรลุ'}</span></div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between"><span>เซียนสูงสุด</span><span class="${state.achievements.immortal ? 'text-[#d4af37] font-bold' : 'text-stone-500'}">${state.achievements.immortal ? 'บรรลุแล้ว' : 'ยังไม่บรรลุ'}</span></div>
+    `;
+    document.getElementById('info-modal-actions').innerHTML = `<button onclick="closeModal('info-modal')" class="btn-gold rounded-lg px-5 py-2 text-sm">ปิด</button>`;
+    document.getElementById('info-modal').classList.remove('hidden');
+    document.getElementById('info-modal').classList.add('flex');
+}
+
+function confirmRestart() {
+    document.getElementById('info-modal-title').textContent = 'เริ่มต้นชีวิตใหม่';
+    document.getElementById('info-modal-body').innerHTML = `<p class="text-center">ท่านต้องการละทิ้งความก้าวหน้าปัจจุบันและกลับไปหน้าสร้างตัวละครหรือไม่?</p>`;
+    document.getElementById('info-modal-actions').innerHTML = `
+        <button onclick="location.reload()" class="btn-crimson rounded-lg px-5 py-2 text-sm">ยืนยันเริ่มใหม่</button>
+        <button onclick="closeModal('info-modal')" class="btn-ink rounded-lg px-5 py-2 text-sm">ยกเลิก</button>
+    `;
+    document.getElementById('info-modal').classList.remove('hidden');
+    document.getElementById('info-modal').classList.add('flex');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+    document.getElementById(id).classList.remove('flex');
+}
+</script>
+</body>
+</html>
